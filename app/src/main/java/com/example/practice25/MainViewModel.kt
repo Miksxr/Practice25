@@ -1,0 +1,37 @@
+package com.example.practice25
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class MainViewModel @Inject constructor(private val repository: ItemRepository) : ViewModel() {
+
+    val items = repository.items.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5000),
+        emptyList()
+    )
+
+    fun addItem(title: String, description: String) {
+        viewModelScope.launch {
+            repository.add(title, description)
+        }
+    }
+
+    fun deleteItem(item: Item) {
+        viewModelScope.launch {
+            repository.delete(item)
+        }
+    }
+
+    fun updateItem(item: Item) {
+        viewModelScope.launch {
+            repository.update(item)
+        }
+    }
+}
